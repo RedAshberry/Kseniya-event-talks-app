@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tech Talks Today</title>
+  <style>
+body {
+  font-family: sans-serif;
+  margin: 0;
+  background-color: #f4f4f4;
+  color: #333;
+}
+
+header {
+  background-color: #333;
+  color: #fff;
+  padding: 1rem;
+  text-align: center;
+}
+
+.search-container {
+  margin-top: 1rem;
+}
+
+#searchInput {
+  width: 80%;
+  max-width: 400px;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+#schedule-container {
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 1rem;
+}
+
+.talk {
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  margin-bottom: 1rem;
+  padding: 1rem;
+}
+
+.talk-time {
+  font-weight: bold;
+  font-size: 1.1rem;
+  margin-bottom: 0.5rem;
+}
+
+.talk-title {
+  font-size: 1.2rem;
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+}
+
+.talk-speakers {
+  font-style: italic;
+  margin-bottom: 0.5rem;
+}
+
+.talk-category {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.talk-category span {
+  background-color: #eee;
+  padding: 0.25rem 0.5rem;
+  border-radius: 3px;
+  font-size: 0.9rem;
+}
+
+.break {
+  background-color: #e0e0e0;
+  text-align: center;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border-radius: 5px;
+}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Tech Talks Today</h1>
+    <div class="search-container">
+      <input type="text" id="searchInput" placeholder="Search by category...">
+    </div>
+  </header>
+  <main id="schedule-container">
+    <!-- Schedule will be dynamically generated here -->
+  </main>
+  <script>
+document.addEventListener('DOMContentLoaded', () => {
+  const scheduleContainer = document.getElementById('schedule-container');
+  const searchInput = document.getElementById('searchInput');
+  const talks = [
+  {
+    "title": "The Future of JavaScript",
+    "speakers": ["John Doe"],
+    "category": ["JavaScript", "Web Development"],
+    "duration": 60,
+    "description": "A deep dive into the latest features and upcoming changes in JavaScript."
+  },
+  {
+    "title": "Building Scalable APIs with Node.js",
+    "speakers": ["Jane Smith"],
+    "category": ["Node.js", "API", "Backend"],
+    "duration": 60,
+    "description": "Learn how to design and build robust and scalable APIs using Node.js and Express."
+  },
+  {
+    "title": "CSS Grid for Modern Web Layouts",
+    "speakers": ["Peter Jones", "Mary Brown"],
+    "category": ["CSS", "Frontend"],
+    "duration": 60,
+    "description": "Master the power of CSS Grid to create complex and responsive web layouts with ease."
+  },
+  {
+    "title": "Introduction to Machine Learning with TensorFlow.js",
+    "speakers": ["David Lee"],
+    "category": ["Machine Learning", "JavaScript"],
+    "duration": 60,
+    "description": "An introduction to building and training machine learning models in the browser using TensorFlow.js."
+  },
+  {
+    "title": "State Management in React with Redux",
+    "speakers": ["Susan Williams"],
+    "category": ["React", "State Management"],
+    "duration": 60,
+    "description": "A comprehensive guide to managing application state in React using the Redux library."
+  },
+  {
+    "title": "WebAssembly: The Future of High-Performance Web Apps",
+    "speakers": ["Michael Johnson"],
+    "category": ["WebAssembly", "Performance"],
+    "duration": 60,
+    "description": "Explore how WebAssembly is revolutionizing web development by enabling near-native performance in web applications."
+  }
+];
+
+  renderSchedule(talks);
+
+  // Search functionality
+  searchInput.addEventListener('input', () => {
+    const searchTerm = searchInput.value.toLowerCase();
+    const filteredTalks = talks.filter(talk =>
+      talk.category.some(cat => cat.toLowerCase().includes(searchTerm))
+    );
+    renderSchedule(filteredTalks);
+  });
+
+  // Render schedule
+  function renderSchedule(talksToRender) {
+    scheduleContainer.innerHTML = '';
+    let currentTime = new Date();
+    currentTime.setHours(10, 0, 0, 0);
+
+    talksToRender.forEach((talk, index) => {
+      if (index === 3) {
+        // Lunch break
+        const breakElement = document.createElement('div');
+        breakElement.classList.add('break');
+        const startTime = formatTime(currentTime);
+        currentTime.setMinutes(currentTime.getMinutes() + 60);
+        const endTime = formatTime(currentTime);
+        breakElement.innerHTML = `<h3>Lunch Break</h3><p>${startTime} - ${endTime}</p>`;
+        scheduleContainer.appendChild(breakElement);
+
+        // Transition time
+        currentTime.setMinutes(currentTime.getMinutes() + 10);
+      }
+
+      const talkElement = document.createElement('div');
+      talkElement.classList.add('talk');
+
+      const startTime = formatTime(currentTime);
+      currentTime.setMinutes(currentTime.getMinutes() + talk.duration);
+      const endTime = formatTime(currentTime);
+
+      talkElement.innerHTML = `
+        <div class="talk-time">${startTime} - ${endTime}</div>
+        <div class="talk-title">${talk.title}</div>
+        <div class="talk-speakers">By: ${talk.speakers.join(', ')}</div>
+        <div class="talk-category">
+          ${talk.category.map(cat => `<span>${cat}</span>`).join('')}
+        </div>
+        <div class="talk-description">${talk.description}</div>
+      `;
+      scheduleContainer.appendChild(talkElement);
+
+      // Transition time
+      if (index < talksToRender.length - 1) {
+        currentTime.setMinutes(currentTime.getMinutes() + 10);
+      }
+    });
+  }
+
+  // Format time
+  function formatTime(date) {
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+});
+  </script>
+</body>
+</html>
